@@ -1,0 +1,92 @@
+name: city-evolution
+title: City Evolution
+base: core26
+adopt-info: city-evolution
+summary: Build a city and shape its future
+description: |
+  City Evolution is an open-source city-building simulation by Levan at
+  Biscuit Maker Games, built on LinCity-NG. Grow a small settlement into a
+  modern city where industry, transport, technology, public services and
+  politics are connected.
+license: GPL-2.0-or-later
+grade: stable
+confinement: strict
+compression: lzo
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  city-evolution:
+    command: bin/lincity-ng
+    command-chain: [bin/launcher]
+    extensions: [gnome]
+    plugs: [opengl, audio-playback, wayland, x11, network-bind, joystick]
+    desktop: usr/share/applications/io.github.lincity_ng.lincity-ng.desktop
+
+parts:
+  # SDL3_mixer has no archive package, so build it against the archive's SDL3.
+  sdl3-mixer:
+    plugin: cmake
+    source: https://github.com/libsdl-org/SDL_mixer.git
+    source-tag: release-3.2.0
+    source-depth: 1
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DSDLMIXER_VENDORED=ON
+      - -DSDLMIXER_DEPS_SHARED=OFF
+      - -DSDLMIXER_OPUS=OFF
+      - -DSDLMIXER_MIDI=OFF
+      - -DSDLMIXER_GME=OFF
+      - -DSDLMIXER_WAVPACK=OFF
+      - -DSDLMIXER_MOD=OFF
+      - -DSDLMIXER_FLAC=OFF
+      - -DSDLMIXER_MP3=OFF
+      - -DSDLMIXER_SAMPLES=OFF
+    build-packages: [libsdl3-dev, libogg-dev, libvorbis-dev]
+    stage-packages: [libsdl3-0]
+
+  city-evolution:
+    after: [sdl3-mixer]
+    plugin: cmake
+    source: https://github.com/Levan7/city-evolution.git
+    source-tag: v0.39.1-preview
+    source-depth: 1
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DENABLE_NLS=ON
+    override-pull: |
+      craftctl default
+      craftctl set version="$(git describe --tags | sed 's/^v//')"
+    build-packages:
+      - g++
+      - xsltproc
+      - gettext
+      - pkg-config
+      - zlib1g-dev
+      - libxml2-dev
+      - libxml++-5.0-dev
+      - libfmt-dev
+      - libsdl3-dev
+      - libsdl3-image-dev
+      - libsdl3-ttf-dev
+    stage-packages:
+      - libsdl3-0
+      - libsdl3-image-0
+      - libsdl3-ttf-0
+      - libxml++-5.0-0
+      - libxml2
+      - libfmt10
+    override-prime: |
+      craftctl default
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/256x256/apps/io.github.lincity_ng.lincity-ng.png|' \
+        usr/share/applications/io.github.lincity_ng.lincity-ng.desktop || true
+
+  launcher:
+    plugin: dump
+    source: snap/local
+    organize:
+      launcher: bin/launcher
