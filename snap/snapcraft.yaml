@@ -19,7 +19,7 @@ platforms:
 
 apps:
   city-evolution:
-    command: bin/lincity-ng
+    command: usr/bin/lincity-ng
     command-chain: [bin/launcher]
     extensions: [gnome]
     plugs: [opengl, audio-playback, wayland, x11, network-bind, joystick]
@@ -90,3 +90,6 @@ parts:
     source: snap/local
     organize:
       launcher: bin/launcher
+    override-prime: |
+      craftctl default
+      chmod +x bin/launcher
