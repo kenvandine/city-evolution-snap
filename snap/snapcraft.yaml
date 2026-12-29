@@ -78,7 +78,7 @@ parts:
       - libsdl3-image0
       - libsdl3-ttf0
       - libxml++-5.0-1
-      - libxml2
+      - libxml2-16
       - libfmt10
     override-prime: |
       craftctl default
