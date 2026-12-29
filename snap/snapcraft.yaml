@@ -90,3 +90,6 @@ parts:
     source: snap/local
     organize:
       launcher: bin/launcher
+    override-prime: |
+      craftctl default
+      chmod +x bin/launcher
