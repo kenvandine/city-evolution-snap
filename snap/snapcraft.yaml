@@ -75,9 +75,9 @@ parts:
       - libsdl3-ttf-dev
     stage-packages:
       - libsdl3-0
-      - libsdl3-image-0
-      - libsdl3-ttf-0
-      - libxml++-5.0-0
+      - libsdl3-image0
+      - libsdl3-ttf0
+      - libxml++-5.0-1
       - libxml2
       - libfmt10
     override-prime: |
